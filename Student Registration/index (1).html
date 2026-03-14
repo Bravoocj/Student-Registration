@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Student Registration – University Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    /* ── Reset & Variables ──────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy:   #0d1f3c;
+      --blue:   #1a4b8c;
+      --sky:    #3b82f6;
+      --gold:   #f0a500;
+      --cream:  #fdf8f0;
+      --white:  #ffffff;
+      --gray:   #64748b;
+      --light:  #e8eef7;
+      --danger: #dc2626;
+      --success:#16a34a;
+      --radius: 10px;
+      --shadow: 0 8px 32px rgba(13,31,60,.14);
+    }
+
+    /* ── Page Layout ────────────────────────────────────── */
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--navy);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 16px;
+      background-image:
+        radial-gradient(ellipse 60% 50% at 80% 10%, rgba(59,130,246,.18) 0%, transparent 70%),
+        radial-gradient(ellipse 50% 40% at 10% 80%, rgba(240,165,0,.12) 0%, transparent 60%);
+    }
+
+    /* ── Header Band ────────────────────────────────────── */
+    .page-header {
+      text-align: center;
+      margin-bottom: 32px;
+      color: var(--white);
+    }
+    .page-header .badge {
+      display: inline-block;
+      background: rgba(255,255,255,.08);
+      border: 1px solid rgba(255,255,255,.18);
+      color: var(--gold);
+      font-size: .78rem;
+      font-weight: 600;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      padding: 6px 18px;
+      border-radius: 50px;
+      margin-bottom: 14px;
+    }
+    .page-header h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.8rem, 4vw, 2.6rem);
+      line-height: 1.2;
+      margin-bottom: 8px;
+    }
+    .page-header p {
+      color: rgba(255,255,255,.55);
+      font-size: .95rem;
+    }
+
+    /* ── Card ───────────────────────────────────────────── */
+    .card {
+      background: var(--white);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      width: 100%;
+      max-width: 540px;
+      padding: 44px 48px 48px;
+      position: relative;
+      overflow: hidden;
+    }
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 5px;
+      background: linear-gradient(90deg, var(--sky), var(--gold));
+    }
+
+    /* ── Form Groups ────────────────────────────────────── */
+    .form-group {
+      margin-bottom: 24px;
+      position: relative;
+    }
+
+    label {
+      display: block;
+      font-size: .88rem;
+      font-weight: 600;
+      color: var(--navy);
+      margin-bottom: 7px;
+      letter-spacing: .01em;
+    }
+    label .required {
+      color: var(--danger);
+      margin-left: 2px;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    select {
+      width: 100%;
+      padding: 13px 16px;
+      border: 2px solid var(--light);
+      border-radius: var(--radius);
+      font-family: 'DM Sans', sans-serif;
+      font-size: .97rem;
+      color: var(--navy);
+      background: #f8faff;
+      transition: border-color .2s, box-shadow .2s, background .2s;
+      outline: none;
+    }
+    input[type="text"]:focus,
+    input[type="email"]:focus,
+    input[type="password"]:focus,
+    select:focus {
+      border-color: var(--sky);
+      background: var(--white);
+      box-shadow: 0 0 0 4px rgba(59,130,246,.12);
+    }
+    input.invalid { border-color: var(--danger); }
+    input.valid   { border-color: var(--success); }
+
+    /* ── Gender Radio ───────────────────────────────────── */
+    .radio-group {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 2px;
+    }
+    .radio-option {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      padding: 10px 18px;
+      border: 2px solid var(--light);
+      border-radius: var(--radius);
+      background: #f8faff;
+      flex: 1;
+      min-width: 100px;
+      transition: border-color .18s, background .18s;
+      font-size: .93rem;
+      color: var(--navy);
+      font-weight: 500;
+    }
+    .radio-option:hover {
+      border-color: var(--sky);
+      background: #edf4ff;
+    }
+    .radio-option input[type="radio"] {
+      width: 18px; height: 18px;
+      accent-color: var(--sky);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .radio-option:focus-within {
+      border-color: var(--sky);
+      box-shadow: 0 0 0 4px rgba(59,130,246,.12);
+      outline: none;
+    }
+
+    /* ── Password Wrapper ───────────────────────────────── */
+    .pw-wrap {
+      position: relative;
+    }
+    .pw-wrap input { padding-right: 48px; }
+    .pw-toggle {
+      position: absolute;
+      right: 14px; top: 50%;
+      transform: translateY(-50%);
+      background: none; border: none;
+      cursor: pointer;
+      color: var(--gray);
+      font-size: 1.1rem;
+      line-height: 1;
+      padding: 4px;
+      border-radius: 4px;
+      transition: color .15s;
+    }
+    .pw-toggle:hover { color: var(--blue); }
+    .pw-toggle:focus-visible {
+      outline: 2px solid var(--sky);
+      outline-offset: 2px;
+    }
+
+    /* ── Password Strength Bar ──────────────────────────── */
+    .strength-bar {
+      display: flex;
+      gap: 5px;
+      margin-top: 8px;
+    }
+    .strength-bar span {
+      height: 4px;
+      flex: 1;
+      border-radius: 2px;
+      background: var(--light);
+      transition: background .3s;
+    }
+    .strength-label {
+      font-size: .78rem;
+      color: var(--gray);
+      margin-top: 5px;
+      min-height: 1em;
+    }
+
+    /* ── Error / Hint Messages ──────────────────────────── */
+    .field-error {
+      font-size: .8rem;
+      color: var(--danger);
+      margin-top: 5px;
+      display: none;
+      align-items: center;
+      gap: 4px;
+    }
+    .field-error.visible { display: flex; }
+    .field-hint {
+      font-size: .79rem;
+      color: var(--gray);
+      margin-top: 4px;
+    }
+
+    /* ── Submit Button ──────────────────────────────────── */
+    .btn-submit {
+      width: 100%;
+      padding: 16px 24px;
+      background: linear-gradient(135deg, var(--blue) 0%, var(--sky) 100%);
+      color: var(--white);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 600;
+      letter-spacing: .03em;
+      border: none;
+      border-radius: var(--radius);
+      cursor: pointer;
+      margin-top: 8px;
+      transition: opacity .2s, transform .15s, box-shadow .2s;
+      box-shadow: 0 4px 18px rgba(26,75,140,.35);
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-submit:hover {
+      opacity: .93;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(26,75,140,.4);
+    }
+    .btn-submit:active { transform: translateY(0); }
+    .btn-submit:focus-visible {
+      outline: 3px solid var(--gold);
+      outline-offset: 3px;
+    }
+
+    /* ── Success Banner ─────────────────────────────────── */
+    #successMsg {
+      display: none;
+      background: #f0fdf4;
+      border: 1.5px solid var(--success);
+      border-radius: var(--radius);
+      padding: 18px 22px;
+      margin-top: 24px;
+      color: #14532d;
+      font-size: .95rem;
+      font-weight: 500;
+      align-items: center;
+      gap: 10px;
+    }
+    #successMsg.visible { display: flex; }
+    #successMsg .icon { font-size: 1.4rem; }
+
+    /* ── Skip-to-content (accessibility) ───────────────── */
+    .skip-link {
+      position: absolute;
+      top: -60px; left: 16px;
+      background: var(--gold);
+      color: var(--navy);
+      font-weight: 700;
+      padding: 10px 18px;
+      border-radius: 6px;
+      z-index: 999;
+      text-decoration: none;
+      transition: top .2s;
+    }
+    .skip-link:focus { top: 16px; }
+
+    /* ── Live region (screen-reader alerts) ─────────────── */
+    #liveRegion {
+      position: absolute;
+      width: 1px; height: 1px;
+      overflow: hidden;
+      clip: rect(0,0,0,0);
+      white-space: nowrap;
+    }
+
+    /* ── Footer ─────────────────────────────────────────── */
+    .page-footer {
+      color: rgba(255,255,255,.35);
+      font-size: .8rem;
+      margin-top: 28px;
+      text-align: center;
+    }
+
+    /* ── Responsive ─────────────────────────────────────── */
+    @media (max-width: 560px) {
+      .card { padding: 32px 24px 36px; }
+      .radio-group { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Accessibility: skip navigation link -->
+  <a class="skip-link" href="#registrationForm">Skip to registration form</a>
+
+  <!-- Screen-reader live region for dynamic messages -->
+  <div id="liveRegion" role="alert" aria-live="assertive" aria-atomic="true"></div>
+
+  <!-- Page Header -->
+  <header class="page-header" role="banner">
+    <div class="badge">University Portal</div>
+    <h1>Student Registration</h1>
+    <p>Complete the form below to create your student account.</p>
+  </header>
+
+  <!-- Registration Card -->
+  <main>
+    <div class="card">
+      <form
+        id="registrationForm"
+        novalidate
+        aria-label="Student Registration Form"
+        autocomplete="on"
+      >
+
+        <!-- ① Student Name -->
+        <div class="form-group">
+          <label for="studentName">
+            Student Name <span class="required" aria-hidden="true">*</span>
+          </label>
+          <input
+            type="text"
+            id="studentName"
+            name="studentName"
+            placeholder="e.g. Jane Mwangi"
+            autocomplete="name"
+            required
+            aria-required="true"
+            aria-describedby="nameError"
+          />
+          <span class="field-error" id="nameError" role="alert">
+            ⚠ Please enter your full name.
+          </span>
+        </div>
+
+        <!-- ② Email Address -->
+        <div class="form-group">
+          <label for="email">
+            Email Address <span class="required" aria-hidden="true">*</span>
+          </label>
+          <input
+            type="email"
+            id="email"
+            name="email"
+            placeholder="e.g. jane@university.ac.ke"
+            autocomplete="email"
+            required
+            aria-required="true"
+            aria-describedby="emailError emailHint"
+          />
+          <span class="field-hint" id="emailHint">Must be a valid email address.</span>
+          <span class="field-error" id="emailError" role="alert">
+            ⚠ Please enter a valid email address (e.g. name@domain.com).
+          </span>
+        </div>
+
+        <!-- ③ Course -->
+        <div class="form-group">
+          <label for="course">
+            Course <span class="required" aria-hidden="true">*</span>
+          </label>
+          <select
+            id="course"
+            name="course"
+            required
+            aria-required="true"
+            aria-describedby="courseError"
+          >
+            <option value="" disabled selected>— Select your course —</option>
+            <option value="cs">Bachelor of Computer Science</option>
+            <option value="it">Bachelor of Information Technology</option>
+            <option value="se">Bachelor of Software Engineering</option>
+            <option value="ds">Bachelor of Data Science</option>
+            <option value="cy">Bachelor of Cyber Security</option>
+            <option value="other">Other</option>
+          </select>
+          <span class="field-error" id="courseError" role="alert">
+            ⚠ Please select a course.
+          </span>
+        </div>
+
+        <!-- ④ Gender -->
+        <div class="form-group">
+          <label as="legend">
+            Gender <span class="required" aria-hidden="true">*</span>
+          </label>
+          <div
+            class="radio-group"
+            role="radiogroup"
+            aria-labelledby="genderLabel"
+            aria-describedby="genderError"
+            id="genderGroup"
+          >
+            <label class="radio-option">
+              <input type="radio" name="gender" value="male" required aria-required="true"/>
+              Male
+            </label>
+            <label class="radio-option">
+              <input type="radio" name="gender" value="female"/>
+              Female
+            </label>
+            <label class="radio-option">
+              <input type="radio" name="gender" value="other"/>
+              Prefer not to say
+            </label>
+          </div>
+          <span class="field-error" id="genderError" role="alert">
+            ⚠ Please select a gender option.
+          </span>
+        </div>
+
+        <!-- ⑤ Password -->
+        <div class="form-group">
+          <label for="password">
+            Password <span class="required" aria-hidden="true">*</span>
+          </label>
+          <div class="pw-wrap">
+            <input
+              type="password"
+              id="password"
+              name="password"
+              placeholder="At least 6 characters"
+              autocomplete="new-password"
+              required
+              minlength="6"
+              aria-required="true"
+              aria-describedby="passwordError passwordHint"
+            />
+            <button
+              type="button"
+              class="pw-toggle"
+              id="pwToggle"
+              aria-label="Show password"
+              aria-pressed="false"
+            >👁</button>
+          </div>
+          <div class="strength-bar" aria-hidden="true">
+            <span id="s1"></span><span id="s2"></span><span id="s3"></span><span id="s4"></span>
+          </div>
+          <div class="strength-label" id="strengthLabel" aria-live="polite"></div>
+          <span class="field-hint" id="passwordHint">Minimum 6 characters required.</span>
+          <span class="field-error" id="passwordError" role="alert">
+            ⚠ Password must be at least 6 characters long.
+          </span>
+        </div>
+
+        <!-- Submit -->
+        <button type="submit" class="btn-submit" aria-label="Submit registration form">
+          Register Now →
+        </button>
+
+        <!-- Success message -->
+        <div id="successMsg" role="status" aria-live="polite">
+          <span class="icon">✅</span>
+          <span>Registration successful! Welcome aboard. Please check your email for confirmation.</span>
+        </div>
+
+      </form>
+    </div>
+  </main>
+
+  <footer class="page-footer" role="contentinfo">
+    <p>© 2026 University Student Portal &nbsp;·&nbsp; All rights reserved</p>
+  </footer>
+
+  <!-- ── JavaScript: Validation & Interactions ────────── -->
+  <script>
+    /* -------- helpers -------- */
+    const $ = id => document.getElementById(id);
+    const liveRegion = $('liveRegion');
+
+    function announce(msg) {
+      liveRegion.textContent = '';
+      requestAnimationFrame(() => { liveRegion.textContent = msg; });
+    }
+
+    function setError(inputEl, errorEl, show) {
+      if (show) {
+        inputEl.classList.add('invalid');
+        inputEl.classList.remove('valid');
+        inputEl.setAttribute('aria-invalid', 'true');
+        errorEl.classList.add('visible');
+      } else {
+        inputEl.classList.remove('invalid');
+        inputEl.classList.add('valid');
+        inputEl.setAttribute('aria-invalid', 'false');
+        errorEl.classList.remove('visible');
+      }
+    }
+
+    /* -------- email regex -------- */
+    const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+    /* -------- password strength -------- */
+    function updateStrength(pw) {
+      let score = 0;
+      if (pw.length >= 6)  score++;
+      if (pw.length >= 10) score++;
+      if (/[A-Z]/.test(pw) && /[0-9]/.test(pw)) score++;
+      if (/[^A-Za-z0-9]/.test(pw)) score++;
+
+      const colors = ['', '#ef4444','#f97316','#eab308','#22c55e'];
+      const labels = ['', 'Weak','Fair','Good','Strong'];
+      ['s1','s2','s3','s4'].forEach((id,i) => {
+        $(id).style.background = i < score ? colors[score] : 'var(--light)';
+      });
+      $('strengthLabel').textContent = pw.length ? `Strength: ${labels[score]}` : '';
+    }
+
+    /* -------- field: name -------- */
+    const nameInput  = $('studentName');
+    const nameError  = $('nameError');
+    nameInput.addEventListener('blur', () => {
+      setError(nameInput, nameError, nameInput.value.trim() === '');
+    });
+
+    /* -------- field: email -------- */
+    const emailInput = $('email');
+    const emailError = $('emailError');
+    emailInput.addEventListener('blur', () => {
+      setError(emailInput, emailError, !emailRe.test(emailInput.value.trim()));
+    });
+
+    /* -------- field: course -------- */
+    const courseSelect = $('course');
+    const courseError  = $('courseError');
+    courseSelect.addEventListener('change', () => {
+      setError(courseSelect, courseError, courseSelect.value === '');
+    });
+
+    /* -------- field: password -------- */
+    const pwInput  = $('password');
+    const pwError  = $('passwordError');
+    pwInput.addEventListener('input', () => {
+      updateStrength(pwInput.value);
+    });
+    pwInput.addEventListener('blur', () => {
+      setError(pwInput, pwError, pwInput.value.length < 6);
+    });
+
+    /* -------- password toggle -------- */
+    const pwToggle = $('pwToggle');
+    pwToggle.addEventListener('click', () => {
+      const isHidden = pwInput.type === 'password';
+      pwInput.type = isHidden ? 'text' : 'password';
+      pwToggle.setAttribute('aria-label', isHidden ? 'Hide password' : 'Show password');
+      pwToggle.setAttribute('aria-pressed', isHidden ? 'true' : 'false');
+      pwToggle.textContent = isHidden ? '🙈' : '👁';
+    });
+
+    /* -------- form submit -------- */
+    $('registrationForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      let errors = [];
+
+      // name
+      const nameOk = nameInput.value.trim() !== '';
+      setError(nameInput, nameError, !nameOk);
+      if (!nameOk) errors.push('Student name is required.');
+
+      // email
+      const emailOk = emailRe.test(emailInput.value.trim());
+      setError(emailInput, emailError, !emailOk);
+      if (!emailOk) errors.push('A valid email address is required.');
+
+      // course
+      const courseOk = courseSelect.value !== '';
+      setError(courseSelect, courseError, !courseOk);
+      if (!courseOk) errors.push('Please select a course.');
+
+      // gender
+      const genderChosen = document.querySelector('input[name="gender"]:checked');
+      const genderError  = $('genderError');
+      if (!genderChosen) {
+        genderError.classList.add('visible');
+        errors.push('Please select a gender option.');
+      } else {
+        genderError.classList.remove('visible');
+      }
+
+      // password
+      const pwOk = pwInput.value.length >= 6;
+      setError(pwInput, pwError, !pwOk);
+      if (!pwOk) errors.push('Password must be at least 6 characters.');
+
+      if (errors.length > 0) {
+        announce('Form has errors: ' + errors.join(' '));
+        // focus first invalid field
+        const firstInvalid = this.querySelector('[aria-invalid="true"]');
+        if (firstInvalid) firstInvalid.focus();
+        return;
+      }
+
+      // Success
+      const successMsg = $('successMsg');
+      successMsg.classList.add('visible');
+      announce('Registration successful! Welcome aboard.');
+      this.reset();
+      ['s1','s2','s3','s4'].forEach(id => $(id).style.background = 'var(--light)');
+      $('strengthLabel').textContent = '';
+      [nameInput, emailInput, pwInput].forEach(el => {
+        el.classList.remove('valid','invalid');
+      });
+      courseSelect.classList.remove('valid','invalid');
+      successMsg.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+  </script>
+</body>
+</html>
